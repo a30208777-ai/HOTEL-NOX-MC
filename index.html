@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nox MC Hotel</title>
+<meta name="description" content="Nox MC Hotel — o hotel mais roxo do Minecraft. Quartos, suítes, atividades e reservas.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="assets/logo.jpg" alt=""><span>NOX HOTEL</span></a>
+    <button class="menu-btn" aria-label="Menu" onclick="document.querySelector('.links').classList.toggle('open')">☰</button>
+    <ul class="links">
+      <li><a href="#quartos">Quartos</a></li>
+      <li><a href="#lazer">Lazer</a></li>
+      <li><a href="#pedido">Pedir quarto</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="avisos.html">Avisos</a></li>
+      <li><a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="particles" id="particles"></div>
+  <div class="wrap">
+    <div>
+      <h1>Bem-vindo ao <em>NOX MC</em> Hotel</h1>
+      <p>O hotel mais roxo do mundo dos blocos. Escolha seu quarto, faça o pedido e venha morar com a gente no servidor.</p>
+      <a class="btn" href="#pedido">Pedir quarto</a>
+      <a class="btn discord" href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a>
+      <div class="servers">
+        <div class="srv">
+          <span class="lbl">JAVA</span>
+          <span class="ip">nox-mc-dd5f26.play.shulkerboxes.com</span>
+          <button class="btn gold" data-copy="nox-mc-dd5f26.play.shulkerboxes.com">Copiar</button>
+          <small>Versões 1.20 – 26.3</small>
+        </div>
+        <div class="srv">
+          <span class="lbl">BEDROCK</span>
+          <span class="ip">nox-mc-dd5f26.bedrock.shulkerboxes.com</span>
+          <button class="btn gold" data-copy="nox-mc-dd5f26.bedrock.shulkerboxes.com">Copiar</button>
+          <small>Porta: 19132</small>
+        </div>
+      </div>
+      <div class="status"><span class="dot"></span> Java & Bedrock</div>
+    </div>
+    <img class="logo" src="assets/logo.jpg" alt="Logo Nox MC Hotel">
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="block stat reveal"><b id="stTotal">4</b><span>Quartos</span></div>
+    <div class="block stat reveal"><b id="stLivre">2</b><span>Disponíveis</span></div>
+    <div class="block stat reveal"><b>2</b><span>Edições</span></div>
+    <div class="block stat reveal"><b>24/7</b><span>Aberto</span></div>
+  </div>
+</div>
+
+<div class="wrap" id="ultimoAviso" hidden style="margin-top:22px">
+  <a class="block latest" href="avisos.html" style="text-decoration:none">
+    <span><b>📢 AVISO</b>&nbsp; <span id="ultimoTitulo"></span></span>
+    <span style="color:var(--pink)">Ver todos ▸</span>
+  </a>
+</div>
+
+<section id="quartos">
+  <div class="wrap">
+    <div class="title reveal"><h2>Nossos Quartos</h2><p>Veja quais estão livres e peça o seu.</p></div>
+    <div class="rooms" id="rooms"></div>
+  </div>
+</section>
+
+<section id="lazer" class="alt-bg">
+  <div class="wrap">
+    <div class="title reveal"><h2>Lazer & Serviços</h2><p>Tudo o que um aventureiro cansado precisa.</p></div>
+    <div class="amen">
+      <div class="block reveal"><div class="ico">🛏️</div><h4>Quarto próprio</h4><p>Seu cantinho pra dormir e guardar seus itens.</p></div>
+      <div class="block reveal"><div class="ico">🛡️</div><h4>Área Protegida</h4><p>Ninguém mexe no seu quarto.</p></div>
+      <div class="block reveal"><div class="ico">💜</div><h4>Visual Ametista</h4><p>O prédio mais roxo do servidor.</p></div>
+      <div class="block reveal"><div class="ico">🎉</div><h4>Comunidade</h4><p>Eventos e novidades no nosso Discord.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pedido">
+  <div class="wrap">
+    <div class="title reveal"><h2>Pedir Quarto</h2><p id="pedidoSub">Mande seu pedido e o dono do hotel fala com você no Discord.</p></div>
+    <div class="book">
+      <form class="block reveal" id="form" novalidate>
+        <label for="nome">Seu nome</label>
+        <input id="nome" required maxlength="60" placeholder="Ex.: João">
+        <label for="discord">Seu nick no Discord</label>
+        <input id="discord" required maxlength="40" placeholder="Ex.: itzmee__">
+        <label for="room">Quarto</label>
+        <select id="room"></select>
+        <label for="msg">Mensagem (opcional)</label>
+        <textarea id="msg" rows="3" maxlength="500" placeholder="Ex.: sou novo no servidor"></textarea>
+        <div style="margin-top:18px"><button class="btn" type="submit" id="send">Pedir quarto</button></div>
+        <div class="formmsg" id="formmsg" role="status"></div>
+      </form>
+      <div class="block summary reveal">
+        <h3 class="px" style="font-size:14px;margin-bottom:16px">Como funciona</h3>
+        <div class="line"><span>1. Escolha um quarto livre</span><span>🟩</span></div>
+        <div class="line"><span>2. Coloque nome e Discord</span><span>✏️</span></div>
+        <div class="line"><span>3. Envie o pedido</span><span>📨</span></div>
+        <div class="line"><span>4. O dono te chama no Discord</span><span>💬</span></div>
+        <p style="color:var(--muted);margin-top:20px">Entre no nosso Discord para ser avisado mais rápido.</p>
+        <a class="btn discord" style="margin-top:14px" href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Entrar no Discord</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="alt-bg">
+  <div class="wrap">
+    <div class="title reveal"><h2>Perguntas</h2></div>
+    <div class="faq">
+      <details><summary>Como entro no servidor?</summary><p>No Java, adicione o servidor <b>nox-mc-dd5f26.play.shulkerboxes.com</b> (versões 1.20 a 26.3). No Bedrock, use <b>nox-mc-dd5f26.bedrock.shulkerboxes.com</b> com a porta <b>19132</b>.</p></details>
+      <details><summary>Como consigo um quarto?</summary><p>Escolha um quarto livre na seção "Pedir quarto" e envie seu nome e Discord. O dono do hotel recebe o pedido e fala com você.</p></details>
+      <details><summary>Funciona no celular?</summary><p>Sim! Pelo Minecraft Bedrock (celular, console e Windows).</p></details>
+      <details><summary>Como falo com a recepção?</summary><p>Pelo nosso <a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="px">NOX MC HOTEL</div>
+    <p>Feito com blocos e muito roxo 💜</p>
+    <p style="margin-top:8px"><a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a> · <a href="#inicio">Voltar ao topo</a></p>
+    <p style="margin-top:14px;font-size:18px">Não afiliado à Mojang ou Microsoft.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'https://yaqscajbqxqhmqyzrypj.supabase.co/functions/v1/hotel-pedido';
+  // Usado se a lista não carregar do Supabase
+  let QUARTOS = [
+    {numero:1,status:'ocupado',ocupante:'Dono do hotel'},
+    {numero:2,status:'ocupado',ocupante:'itzmee__'},
+    {numero:3,status:'disponivel',ocupante:null},
+    {numero:4,status:'disponivel',ocupante:null},
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const COLORS = ['#7a5230,#5a3a1f','#a35cff,#5e1fa8','#1a1a2e,#3b1a5e','#2a6b4a,#1a3f2c'];
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
+
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+    const ip=b.dataset.copy;
+    (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(()=>toast('IP copiado!'),()=>toast(ip));
+  }));
+
+  function render(){
+    const livres = QUARTOS.filter(q=>q.status==='disponivel');
+    $('stTotal').textContent = QUARTOS.length;
+    $('stLivre').textContent = livres.length;
+    $('rooms').innerHTML = QUARTOS.map((q,i)=>{
+      const livre = q.status==='disponivel';
+      return `<div class="block room ${livre?'':'ocupado'}">
+        <div class="art" style="background:linear-gradient(${COLORS[i%COLORS.length]})"><span class="num">${q.numero}</span></div>
+        <span class="badge ${livre?'livre':'ocup'}">${livre?'DISPONÍVEL':'OCUPADO'}</span>
+        <h3>Quarto ${q.numero}</h3>
+        <div class="who">${livre?'Esperando um novo hóspede!':'Hóspede: '+esc(q.ocupante||'—')}</div>
+        ${livre?`<a class="btn" href="#pedido" data-pick="${q.numero}">Pedir este quarto</a>`:`<button class="btn" disabled>Ocupado</button>`}
+      </div>`}).join('');
+    if (!livres.length) {
+      $('rooms').insertAdjacentHTML('afterbegin', `<div class="block full">
+        <h3>Ei, você! 👋</h3>
+        <p>Todos os quartos estão ocupados agora, mas você pode pedir um <b>novo quarto</b>!</p>
+        <a class="btn gold" href="#pedido">Pedir um novo quarto</a>
+      </div>`);
+    }
+    $('room').innerHTML = livres.length
+      ? livres.map(q=>`<option value="${q.numero}">Quarto ${q.numero}</option>`).join('')
+      : '<option value="novo">✨ Pedir um NOVO quarto</option>';
+    $('pedidoSub').textContent = livres.length
+      ? 'Mande seu pedido e o dono do hotel fala com você no Discord.'
+      : 'Ei, você! Todos os quartos estão ocupados, mas você pode pedir um novo quarto.';
+    document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{$('room').value=a.dataset.pick}));
+  }
+  render();
+  fetch(API).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d.quartos)&&d.quartos.length){QUARTOS=d.quartos;render()}}).catch(()=>{});
+
+  fetch(API+'?avisos').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+    const a=(d.avisos||[])[0]; if(!a) return;
+    $('ultimoTitulo').textContent=a.titulo; $('ultimoAviso').hidden=false;
+  }).catch(()=>{});
+
+  $('form').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const m=$('formmsg'), btn=$('send');
+    const nome=$('nome').value.trim(), discord=$('discord').value.trim(), mensagem=$('msg').value.trim();
+    const quarto = $('room').value==='novo' ? 'novo' : +$('room').value;
+    m.className='formmsg';
+    if(!nome){m.className='formmsg err';m.textContent='Coloque seu nome.';return}
+    if(discord.length<2){m.className='formmsg err';m.textContent='Coloque seu nick do Discord.';return}
+    if(!quarto){m.className='formmsg err';m.textContent='Escolha um quarto.';return}
+    btn.disabled=true; m.textContent='Enviando...';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,discord,quarto,mensagem})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(d.erro||'Não deu pra enviar. Tente de novo.');
+      m.className='formmsg ok'; m.textContent=`Pedido enviado! O dono do hotel vai te chamar no Discord (${discord}).`;
+      toast(quarto==='novo'?'Pedido de novo quarto enviado!':'Pedido do quarto '+quarto+' enviado!');
+      $('form').reset();
+    }catch(err){ m.className='formmsg err'; m.textContent=err.message||'Erro de conexão. Tente de novo.' }
+    finally{ btn.disabled=false }
+  });
+
+  // Particles
+  const P=$('particles');
+  for(let i=0;i<22;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.top=(100+Math.random()*20)+'%';
+    s.style.animationDuration=(8+Math.random()*12)+'s';s.style.animationDelay=(-Math.random()*20)+'s';
+    const z=4+Math.round(Math.random()*6);s.style.width=s.style.height=z+'px';P.appendChild(s)}
+
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.links').classList.remove('open')));
+</script>
+</body>
+</html>
