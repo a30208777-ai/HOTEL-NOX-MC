@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Nox MC Hotel</title>
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  .login{max-width:420px;margin:60px auto}
+  .login h1{font-family:'Press Start 2P';font-size:18px;text-align:center;margin-bottom:8px}
+  .login p.sub{text-align:center;color:var(--muted);margin-bottom:10px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .bar .who{color:var(--muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .tabs button{font-family:'Press Start 2P';font-size:10px;padding:12px 14px;background:var(--card);color:var(--muted);border:3px solid #000;cursor:pointer}
+  .tabs button.on{background:var(--purple);color:#fff}
+  .tabs .count{display:inline-block;background:var(--gold);color:#000;padding:2px 5px;margin-left:6px;font-size:8px}
+  .list{display:grid;gap:12px}
+  .item{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+  .item .info{flex:1;min-width:200px}
+  .item h3{font-family:'Press Start 2P';font-size:12px;line-height:1.6;margin-bottom:6px;overflow-wrap:anywhere}
+  .item p{color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
+  .item.done{opacity:.55}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .sm{font-size:9px!important;padding:9px 10px!important}
+  .btn.red{background:#c23a4a} .btn.red:hover{background:#d84a5b}
+  .btn.green{background:#2f9e57} .btn.green:hover{background:#38b465}
+  .editor{margin-bottom:20px}
+  .editor h3{font-family:'Press Start 2P';font-size:12px;margin-bottom:6px}
+  .checks{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+  .checks label{display:flex;align-items:center;gap:8px;margin:0;color:var(--text)}
+  .checks input{width:auto}
+  .roomrow{display:grid;grid-template-columns:70px 1fr 1fr auto;gap:10px;align-items:center}
+  .roomrow b{font-family:'Press Start 2P';font-size:16px;color:var(--gold)}
+  .roomrow input,.roomrow select{width:100%;font-family:'VT323';font-size:21px;padding:8px 10px;background:#0b0414;color:var(--text);border:3px solid #000;outline:none}
+  .roomrow input:focus,.roomrow select:focus{border-color:var(--purple)}
+  .roomrow input:disabled{opacity:.45}
+  @media (max-width:640px){ .roomrow{grid-template-columns:44px 1fr} .roomrow .qo{grid-column:2} .roomrow .acts{grid-column:1/-1} }
+  .err{color:#ff7a86;min-height:26px;margin-top:10px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.jpg" alt=""><span>NOX ADMIN</span></a>
+    <ul class="links" style="display:flex;position:static;background:none;padding:0;border:0;flex-direction:row">
+      <li><a href="index.html">Ver site</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div class="wrap" id="loginView">
+  <form class="block login" id="loginForm">
+    <h1>🔒 Painel Admin</h1>
+    <p class="sub">Só para a staff do Nox MC Hotel.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <div style="margin-top:18px"><button class="btn" type="submit" id="loginBtn" style="width:100%">Entrar</button></div>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</div>
+
+<!-- PAINEL -->
+<section class="hide" id="panelView" style="padding-top:36px">
+  <div class="wrap">
+    <div class="bar">
+      <h1 class="px" style="font-size:18px">Painel do Hotel</h1>
+      <div><span class="who" id="who"></span> <button class="btn alt sm" id="sair">Sair</button></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="on" data-tab="pedidos">Pedidos<span class="count" id="cPed">0</span></button>
+      <button data-tab="quartos">Quartos</button>
+      <button data-tab="avisos">Avisos</button>
+    </div>
+    <div class="err" id="panelErr" role="alert"></div>
+
+    <!-- Pedidos -->
+    <div id="tab-pedidos">
+      <div class="checks" style="margin:0 0 16px"><label><input type="checkbox" id="mostrarResolvidos"> Mostrar resolvidos</label></div>
+      <div class="list" id="pedidos"></div>
+    </div>
+
+    <!-- Quartos -->
+    <div id="tab-quartos" class="hide">
+      <div class="list" id="quartos"></div>
+      <form class="block editor" id="novoQuarto" style="margin-top:20px">
+        <h3>+ Novo quarto</h3>
+        <div class="row">
+          <div><label for="nqNum">Número</label><input id="nqNum" type="number" min="1" max="9999" required></div>
+          <div><label>&nbsp;</label><button class="btn" type="submit">Adicionar</button></div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Avisos -->
+    <div id="tab-avisos" class="hide">
+      <form class="block editor" id="avisoForm">
+        <h3 id="avisoTitulo">+ Novo aviso</h3>
+        <input type="hidden" id="avId">
+        <label for="avTit">Título</label>
+        <input id="avTit" maxlength="120" required>
+        <label for="avTxt">Texto</label>
+        <textarea id="avTxt" rows="4" maxlength="4000" required></textarea>
+        <label for="avTipo">Tipo</label>
+        <select id="avTipo">
+          <option value="info">🟣 Info</option>
+          <option value="evento">🟡 Evento</option>
+          <option value="importante">🔴 Importante</option>
+        </select>
+        <div class="checks">
+          <label><input type="checkbox" id="avFix"> 📌 Fixar no topo</label>
+          <label><input type="checkbox" id="avPub" checked> Publicado</label>
+        </div>
+        <div class="acts" style="margin-top:16px">
+          <button class="btn" type="submit" id="avSalvar">Publicar aviso</button>
+          <button class="btn alt hide" type="button" id="avCancelar">Cancelar edição</button>
+        </div>
+      </form>
+      <div class="list" id="avisos"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = 'https://yaqscajbqxqhmqyzrypj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vNea7QO8bCSPrzoeEL8-5A_bSVIL8BP'; // chave pública (pode ficar no site)
+  const API = SUPABASE_URL + '/functions/v1/hotel-admin';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const data = iso => new Date(iso).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'});
+  let DB = {avisos:[], quartos:[], pedidos:[]};
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+
+  async function api(acao, extra = {}) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { mostrarLogin(); throw new Error('Faça login.'); }
+    const r = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({ acao, ...extra })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) { await sb.auth.signOut(); mostrarLogin(d.erro); throw new Error(d.erro); }
+    if (!r.ok) throw new Error(d.erro || 'Erro no servidor.');
+    return d;
+  }
+
+  async function acao(nome, extra, msg) {
+    $('panelErr').textContent = '';
+    try { await api(nome, extra); if (msg) toast(msg); await carregar(); }
+    catch (e) { $('panelErr').textContent = e.message; }
+  }
+
+  // ---------- Login ----------
+  function mostrarLogin(msg) {
+    $('panelView').classList.add('hide'); $('loginView').classList.remove('hide');
+    $('loginErr').textContent = msg || '';
+  }
+  async function mostrarPainel() {
+    $('loginView').classList.add('hide'); $('panelView').classList.remove('hide');
+    await carregar();
+  }
+
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('loginBtn'); btn.disabled = true; $('loginErr').textContent = 'Entrando...';
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('senha').value });
+    btn.disabled = false;
+    if (error) { $('loginErr').textContent = /invalid/i.test(error.message) ? 'E-mail ou senha errados.' : error.message; return; }
+    $('senha').value = ''; $('loginErr').textContent = '';
+    mostrarPainel();
+  });
+  $('sair').addEventListener('click', async () => { await sb.auth.signOut(); mostrarLogin('Você saiu.'); });
+
+  // ---------- Carregar ----------
+  async function carregar() {
+    try {
+      DB = await api('listar');
+      $('who').textContent = DB.email;
+      renderPedidos(); renderQuartos(); renderAvisos();
+    } catch (e) { $('panelErr').textContent = e.message; }
+  }
+
+  // ---------- Abas ----------
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['pedidos','quartos','avisos'].forEach(t => $('tab-'+t).classList.toggle('hide', t !== b.dataset.tab));
+  });
+
+  // ---------- Pedidos ----------
+  function renderPedidos() {
+    const abertos = DB.pedidos.filter(p => !p.resolvido);
+    $('cPed').textContent = abertos.length;
+    const lista = $('mostrarResolvidos').checked ? DB.pedidos : abertos;
+    $('pedidos').innerHTML = lista.length ? lista.map(p => `
+      <div class="block item ${p.resolvido ? 'done' : ''}">
+        <div class="info">
+          <h3>${p.quarto ? 'Quarto ' + p.quarto : '✨ NOVO quarto'} — ${esc(p.nome)}</h3>
+          <p>Discord: <b style="color:var(--text)">${esc(p.discord)}</b> · ${data(p.criado_em)} ${p.email_enviado ? '· 📧' : ''}</p>
+          ${p.mensagem ? `<p style="margin-top:6px">"${esc(p.mensagem)}"</p>` : ''}
+        </div>
+        <div class="acts">
+          ${p.quarto && !p.resolvido ? `<button class="btn green sm" data-aceitar="${p.id}">Aceitar</button>` : ''}
+          <button class="btn alt sm" data-resolver="${p.id}" data-v="${!p.resolvido}">${p.resolvido ? 'Reabrir' : 'Resolvido'}</button>
+          <button class="btn red sm" data-apagar-pedido="${p.id}">Apagar</button>
+        </div>
+      </div>`).join('') : '<p class="block empty">Nenhum pedido em aberto. 🎉</p>';
+  }
+  $('mostrarResolvidos').addEventListener('change', renderPedidos);
+  $('pedidos').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.aceitar) {
+      const p = DB.pedidos.find(x => x.id == t.dataset.aceitar);
+      if (!confirm(`Dar o quarto ${p.quarto} para ${p.discord}?`)) return;
+      $('panelErr').textContent = '';
+      try {
+        await api('quarto_salvar', { numero: p.quarto, status: 'ocupado', ocupante: p.discord });
+        await api('pedido_resolver', { id: p.id, resolvido: true });
+        toast('Quarto ' + p.quarto + ' agora é de ' + p.discord); await carregar();
+      } catch (err) { $('panelErr').textContent = err.message; }
+    }
+    if (t.dataset.resolver) acao('pedido_resolver', { id: +t.dataset.resolver, resolvido: t.dataset.v === 'true' }, 'Pedido atualizado');
+    if (t.dataset.apagarPedido && confirm('Apagar esse pedido?')) acao('pedido_apagar', { id: +t.dataset.apagarPedido }, 'Pedido apagado');
+  });
+
+  // ---------- Quartos ----------
+  function renderQuartos() {
+    $('quartos').innerHTML = DB.quartos.map(q => `
+      <div class="block roomrow" data-num="${q.numero}">
+        <b>${q.numero}</b>
+        <select class="qs">
+          <option value="disponivel" ${q.status==='disponivel'?'selected':''}>🟩 Disponível</option>
+          <option value="ocupado" ${q.status==='ocupado'?'selected':''}>🟥 Ocupado</option>
+        </select>
+        <input class="qo" placeholder="Hóspede" maxlength="60" value="${esc(q.ocupante||'')}" ${q.status==='ocupado'?'':'disabled'}>
+        <div class="acts">
+          <button class="btn sm" data-salvar-quarto>Salvar</button>
+          <button class="btn red sm" data-apagar-quarto>Apagar</button>
+        </div>
+      </div>`).join('') || '<p class="block empty">Nenhum quarto cadastrado.</p>';
+  }
+  $('quartos').addEventListener('change', e => {
+    if (!e.target.classList.contains('qs')) return;
+    const row = e.target.closest('.roomrow'), inp = row.querySelector('.qo');
+    inp.disabled = e.target.value !== 'ocupado'; if (inp.disabled) inp.value = '';
+  });
+  $('quartos').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const row = t.closest('.roomrow'), numero = +row.dataset.num;
+    if (t.hasAttribute('data-salvar-quarto'))
+      acao('quarto_salvar', { numero, status: row.querySelector('.qs').value, ocupante: row.querySelector('.qo').value }, 'Quarto ' + numero + ' salvo');
+    if (t.hasAttribute('data-apagar-quarto') && confirm('Apagar o quarto ' + numero + '?'))
+      acao('quarto_apagar', { numero }, 'Quarto apagado');
+  });
+  $('novoQuarto').addEventListener('submit', e => {
+    e.preventDefault();
+    const numero = +$('nqNum').value;
+    if (DB.quartos.some(q => q.numero === numero)) { $('panelErr').textContent = 'Esse quarto já existe.'; return; }
+    acao('quarto_salvar', { numero, status: 'disponivel' }, 'Quarto ' + numero + ' criado');
+    $('nqNum').value = '';
+  });
+
+  // ---------- Avisos ----------
+  const TIPO = {info:'🟣 Info', evento:'🟡 Evento', importante:'🔴 Importante'};
+  function renderAvisos() {
+    $('avisos').innerHTML = DB.avisos.map(a => `
+      <div class="block item ${a.publicado ? '' : 'done'}">
+        <div class="info">
+          <h3>${a.fixado ? '📌 ' : ''}${esc(a.titulo)}</h3>
+          <p>${TIPO[a.tipo] || a.tipo} · ${data(a.criado_em)} ${a.publicado ? '' : '· <b>escondido</b>'}</p>
+          <p style="margin-top:6px;color:var(--text)">${esc(a.texto)}</p>
+        </div>
+        <div class="acts">
+          <button class="btn sm" data-editar="${a.id}">Editar</button>
+          <button class="btn alt sm" data-fixar="${a.id}">${a.fixado ? 'Desafixar' : 'Fixar'}</button>
+          <button class="btn alt sm" data-pub="${a.id}">${a.publicado ? 'Esconder' : 'Publicar'}</button>
+          <button class="btn red sm" data-apagar-aviso="${a.id}">Apagar</button>
+        </div>
+      </div>`).join('') || '<p class="block empty">Nenhum aviso ainda.</p>';
+  }
+  function limparAviso() {
+    $('avisoForm').reset(); $('avId').value = ''; $('avPub').checked = true;
+    $('avisoTitulo').textContent = '+ Novo aviso'; $('avSalvar').textContent = 'Publicar aviso';
+    $('avCancelar').classList.add('hide');
+  }
+  $('avCancelar').addEventListener('click', limparAviso);
+  $('avisoForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('avId').value;
+    await acao('aviso_salvar', {
+      id: id ? +id : undefined, titulo: $('avTit').value, texto: $('avTxt').value,
+      tipo: $('avTipo').value, fixado: $('avFix').checked, publicado: $('avPub').checked
+    }, id ? 'Aviso atualizado' : 'Aviso publicado!');
+    if (!$('panelErr').textContent) limparAviso();
+  });
+  $('avisos').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const pick = k => DB.avisos.find(a => a.id == t.dataset[k]);
+    if (t.dataset.editar) {
+      const a = pick('editar');
+      $('avId').value = a.id; $('avTit').value = a.titulo; $('avTxt').value = a.texto; $('avTipo').value = a.tipo;
+      $('avFix').checked = a.fixado; $('avPub').checked = a.publicado;
+      $('avisoTitulo').textContent = '✏️ Editando aviso'; $('avSalvar').textContent = 'Salvar alterações';
+      $('avCancelar').classList.remove('hide'); $('avisoForm').scrollIntoView({behavior:'smooth'});
+    }
+    if (t.dataset.fixar) { const a = pick('fixar'); acao('aviso_salvar', {...a, fixado: !a.fixado}, a.fixado ? 'Desafixado' : 'Fixado no topo'); }
+    if (t.dataset.pub) { const a = pick('pub'); acao('aviso_salvar', {...a, publicado: !a.publicado}, a.publicado ? 'Aviso escondido' : 'Aviso publicado'); }
+    if (t.dataset.apagarAviso && confirm('Apagar esse aviso para sempre?')) acao('aviso_apagar', { id: +t.dataset.apagarAviso }, 'Aviso apagado');
+  });
+
+  // ---------- Início ----------
+  sb.auth.getSession().then(({ data: { session } }) => session ? mostrarPainel() : mostrarLogin());
+</script>
+</body>
+</html>

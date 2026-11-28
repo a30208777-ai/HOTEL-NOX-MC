@@ -23,3 +23,13 @@ Escreva os avisos na tabela `hotel_avisos` do Supabase (Table Editor → Insert 
 - `publicado`: `false` esconde sem apagar
 
 O aviso mais recente também aparece na página inicial.
+
+## Painel admin (`admin.html`)
+
+Login com e-mail e senha (Supabase Auth). Só entra quem está na tabela `hotel_admins`.
+- **Pedidos**: ver, aceitar (marca o quarto como ocupado), resolver, apagar
+- **Quartos**: mudar status/hóspede, criar e apagar quartos
+- **Avisos**: escrever, editar, fixar, esconder e apagar
+
+Para criar o login: Supabase → Authentication → Users → Add user → Create new user (marque "Auto Confirm User").
+Para adicionar outro admin: crie o usuário e insira o e-mail (minúsculo) em `hotel_admins`.
