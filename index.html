@@ -153,6 +153,28 @@
   }
   @media (max-width:480px){ .row{grid-template-columns:1fr} .stat b{font-size:16px} .btn{font-size:11px;padding:12px 14px} }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* Server IPs */
+  .servers{display:grid;gap:10px;margin-top:22px;max-width:560px}
+  .srv{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .srv .lbl{font-family:'Press Start 2P';font-size:10px;color:var(--gold);min-width:92px}
+  .srv .ip{font-size:10px;padding:10px 12px;word-break:break-all;flex:1;min-width:0}
+  .srv .btn{font-size:10px;padding:10px 12px}
+  .srv small{color:var(--muted);width:100%;font-size:18px}
+  .btn.discord{background:#5865f2}
+  .btn.discord:hover{background:#6f7bff}
+  .btn[disabled]{background:#3a3a3a;color:#888;cursor:not-allowed;transform:none}
+  /* Rooms grid */
+  .rooms{grid-template-columns:repeat(4,1fr)}
+  .room .num{font-family:'Press Start 2P';font-size:44px;text-shadow:4px 4px 0 #000}
+  .badge{display:inline-block;font-family:'Press Start 2P';font-size:9px;padding:6px 8px;border:2px solid #000;margin-bottom:12px;align-self:flex-start}
+  .badge.livre{background:var(--green);color:#000}
+  .badge.ocup{background:#ff5d6c;color:#000}
+  .room.ocupado{opacity:.7}
+  .room .who{color:var(--muted);margin-bottom:16px;flex:1}
+  .formmsg{margin-top:14px;min-height:28px}
+  .formmsg.ok{color:var(--green)} .formmsg.err{color:#ff7a86}
+  @media (max-width:900px){ .rooms{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:420px){ .rooms{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -164,9 +186,9 @@
     <ul class="links">
       <li><a href="#quartos">Quartos</a></li>
       <li><a href="#lazer">Lazer</a></li>
-      <li><a href="#andares">Andares</a></li>
-      <li><a href="#reserva">Reservar</a></li>
+      <li><a href="#pedido">Pedir quarto</a></li>
       <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a></li>
     </ul>
   </div>
 </nav>
@@ -176,14 +198,24 @@
   <div class="wrap">
     <div>
       <h1>Bem-vindo ao <em>NOX MC</em> Hotel</h1>
-      <p>O hotel mais roxo do mundo dos blocos. Suítes de ametista, piscina no Nether, vista pro End e o melhor serviço de quarto do servidor.</p>
-      <a class="btn" href="#reserva">Reservar quarto</a>
-      <a class="btn alt" href="#quartos">Ver quartos</a>
-      <div class="ip-box" style="margin-top:22px">
-        <span class="ip" id="ip">play.noxmc.com</span>
-        <button class="btn gold" onclick="copyIP()">Copiar IP</button>
+      <p>O hotel mais roxo do mundo dos blocos. Escolha seu quarto, faça o pedido e venha morar com a gente no servidor.</p>
+      <a class="btn" href="#pedido">Pedir quarto</a>
+      <a class="btn discord" href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a>
+      <div class="servers">
+        <div class="srv">
+          <span class="lbl">JAVA</span>
+          <span class="ip">nox-mc-dd5f26.play.shulkerboxes.com</span>
+          <button class="btn gold" data-copy="nox-mc-dd5f26.play.shulkerboxes.com">Copiar</button>
+          <small>Versões 1.20 – 26.3</small>
+        </div>
+        <div class="srv">
+          <span class="lbl">BEDROCK</span>
+          <span class="ip">nox-mc-dd5f26.bedrock.shulkerboxes.com</span>
+          <button class="btn gold" data-copy="nox-mc-dd5f26.bedrock.shulkerboxes.com">Copiar</button>
+          <small>Porta: 19132</small>
+        </div>
       </div>
-      <div class="status"><span class="dot"></span> Servidor online · Java & Bedrock</div>
+      <div class="status"><span class="dot"></span> Java & Bedrock</div>
     </div>
     <img class="logo" src="assets/logo.jpg" alt="Logo Nox MC Hotel">
   </div>
@@ -191,40 +223,17 @@
 
 <div class="wrap">
   <div class="stats">
-    <div class="block stat reveal"><b>48</b><span>Quartos</span></div>
-    <div class="block stat reveal"><b>12</b><span>Andares</span></div>
-    <div class="block stat reveal"><b>24/7</b><span>Recepção</span></div>
-    <div class="block stat reveal"><b>5★</b><span>Avaliação</span></div>
+    <div class="block stat reveal"><b id="stTotal">4</b><span>Quartos</span></div>
+    <div class="block stat reveal"><b id="stLivre">2</b><span>Disponíveis</span></div>
+    <div class="block stat reveal"><b>2</b><span>Edições</span></div>
+    <div class="block stat reveal"><b>24/7</b><span>Aberto</span></div>
   </div>
 </div>
 
 <section id="quartos">
   <div class="wrap">
-    <div class="title reveal"><h2>Nossos Quartos</h2><p>Escolha sua estadia — preços em esmeraldas por noite (dia do jogo).</p></div>
-    <div class="rooms">
-      <div class="block room reveal">
-        <div class="art" style="background:linear-gradient(#7a5230,#5a3a1f)">🛏️</div>
-        <h3>Quarto Carvalho</h3>
-        <div class="price">8 🟩 <small>/ noite</small></div>
-        <ul><li>Cama + baú pessoal</li><li>Mesa de trabalho</li><li>Janela com vista pro jardim</li><li>Andares 1 a 4</li></ul>
-        <a class="btn" href="#reserva" onclick="pick('carvalho')">Reservar</a>
-      </div>
-      <div class="block room featured reveal">
-        <span class="tag">MAIS PEDIDO</span>
-        <div class="art" style="background:linear-gradient(#a35cff,#5e1fa8)">💜</div>
-        <h3>Suíte Ametista</h3>
-        <div class="price">20 🟩 <small>/ noite</small></div>
-        <ul><li>Cama de casal + varanda</li><li>Encantamento e bigorna</li><li>Banheira de água</li><li>2 baús + ender chest</li></ul>
-        <a class="btn" href="#reserva" onclick="pick('ametista')">Reservar</a>
-      </div>
-      <div class="block room reveal">
-        <div class="art" style="background:linear-gradient(#1a1a2e,#3b1a5e)">🐉</div>
-        <h3>Cobertura do End</h3>
-        <div class="price">50 🟩 <small>/ noite</small></div>
-        <ul><li>Último andar inteiro</li><li>Portal privado pro End</li><li>Beacon com todos os efeitos</li><li>Elytra de cortesia</li></ul>
-        <a class="btn" href="#reserva" onclick="pick('end')">Reservar</a>
-      </div>
-    </div>
+    <div class="title reveal"><h2>Nossos Quartos</h2><p>Veja quais estão livres e peça o seu.</p></div>
+    <div class="rooms" id="rooms"></div>
   </div>
 </section>
 
@@ -232,75 +241,39 @@
   <div class="wrap">
     <div class="title reveal"><h2>Lazer & Serviços</h2><p>Tudo o que um aventureiro cansado precisa.</p></div>
     <div class="amen">
-      <div class="block reveal"><div class="ico">🍖</div><h4>Restaurante</h4><p>Bife, pão e torta de abóbora o dia todo.</p></div>
-      <div class="block reveal"><div class="ico">🏊</div><h4>Piscina</h4><p>Piscina aquecida com luz de lanterna marinha.</p></div>
-      <div class="block reveal"><div class="ico">⚒️</div><h4>Oficina</h4><p>Bigornas, fornalhas e mesa de ferraria liberadas.</p></div>
-      <div class="block reveal"><div class="ico">🎰</div><h4>Cassino</h4><p>Minigames de redstone e prêmios semanais.</p></div>
-      <div class="block reveal"><div class="ico">🐴</div><h4>Estábulo</h4><p>Deixe seu cavalo ou lhama em segurança.</p></div>
-      <div class="block reveal"><div class="ico">🛡️</div><h4>Área Protegida</h4><p>Sem PvP e sem griefing dentro do hotel.</p></div>
-      <div class="block reveal"><div class="ico">🌌</div><h4>Portais</h4><p>Hub com portais pro Nether e pro End.</p></div>
-      <div class="block reveal"><div class="ico">🎉</div><h4>Eventos</h4><p>Festas, construções e torneios toda semana.</p></div>
+      <div class="block reveal"><div class="ico">🛏️</div><h4>Quarto próprio</h4><p>Seu cantinho pra dormir e guardar seus itens.</p></div>
+      <div class="block reveal"><div class="ico">🛡️</div><h4>Área Protegida</h4><p>Ninguém mexe no seu quarto.</p></div>
+      <div class="block reveal"><div class="ico">💜</div><h4>Visual Ametista</h4><p>O prédio mais roxo do servidor.</p></div>
+      <div class="block reveal"><div class="ico">🎉</div><h4>Comunidade</h4><p>Eventos e novidades no nosso Discord.</p></div>
     </div>
   </div>
 </section>
 
-<section id="andares">
+<section id="pedido">
   <div class="wrap">
-    <div class="title reveal"><h2>Mapa do Hotel</h2><p>Clique em um andar para ver o que tem lá.</p></div>
-    <div class="floors reveal" id="floors">
-      <div class="floor" data-f><span class="n">TÉRREO</span><div class="d">Recepção & Lobby<small>Check-in com o recepcionista, quadro de avisos e loja de itens.</small></div></div>
-      <div class="floor" data-f><span class="n">1–4</span><div class="d">Quartos Carvalho<small>32 quartos padrão, corredores com tochas e baús comunitários.</small></div></div>
-      <div class="floor" data-f><span class="n">5</span><div class="d">Restaurante & Cassino<small>Mesas, cozinha com defumadores e salão de minigames de redstone.</small></div></div>
-      <div class="floor" data-f><span class="n">6–10</span><div class="d">Suítes Ametista<small>14 suítes com varanda, mesa de encantamento e banheira.</small></div></div>
-      <div class="floor" data-f><span class="n">11</span><div class="d">Piscina & Spa<small>Piscina coberta, sauna de magma e vista panorâmica.</small></div></div>
-      <div class="floor" data-f><span class="n">12</span><div class="d">Cobertura do End<small>2 coberturas exclusivas com portal privado e heliponto de elytra.</small></div></div>
-      <div class="roof"></div>
-    </div>
-  </div>
-</section>
-
-<section id="reserva" class="alt-bg">
-  <div class="wrap">
-    <div class="title reveal"><h2>Fazer Reserva</h2><p>Monte sua estadia e envie o pedido pra recepção.</p></div>
+    <div class="title reveal"><h2>Pedir Quarto</h2><p>Mande seu pedido e o dono do hotel fala com você no Discord.</p></div>
     <div class="book">
-      <form class="block reveal" id="form" onsubmit="return book(event)">
-        <label for="nick">Seu nick no Minecraft</label>
-        <input id="nick" required maxlength="16" placeholder="Steve">
+      <form class="block reveal" id="form" novalidate>
+        <label for="nome">Seu nome</label>
+        <input id="nome" required maxlength="60" placeholder="Ex.: João">
+        <label for="discord">Seu nick no Discord</label>
+        <input id="discord" required maxlength="40" placeholder="Ex.: itzmee__">
         <label for="room">Quarto</label>
-        <select id="room">
-          <option value="carvalho">Quarto Carvalho — 8 🟩</option>
-          <option value="ametista">Suíte Ametista — 20 🟩</option>
-          <option value="end">Cobertura do End — 50 🟩</option>
-        </select>
-        <div class="row">
-          <div><label for="nights">Noites</label><input id="nights" type="number" min="1" max="30" value="1"></div>
-          <div><label for="guests">Hóspedes</label><input id="guests" type="number" min="1" max="6" value="1"></div>
-        </div>
-        <label><input type="checkbox" id="breakfast" style="width:auto"> Café da manhã (+2 🟩/noite)</label>
-        <label for="note">Observações</label>
-        <textarea id="note" rows="2" placeholder="Ex.: quero quarto perto da piscina"></textarea>
-        <div style="margin-top:18px"><button class="btn" type="submit">Enviar reserva</button></div>
+        <select id="room"></select>
+        <label for="msg">Mensagem (opcional)</label>
+        <textarea id="msg" rows="3" maxlength="500" placeholder="Ex.: sou novo no servidor"></textarea>
+        <div style="margin-top:18px"><button class="btn" type="submit" id="send">Pedir quarto</button></div>
+        <div class="formmsg" id="formmsg" role="status"></div>
       </form>
       <div class="block summary reveal">
-        <h3 class="px" style="font-size:14px;margin-bottom:16px">Resumo</h3>
-        <div class="line"><span>Quarto</span><span id="sRoom">—</span></div>
-        <div class="line"><span>Noites</span><span id="sNights">—</span></div>
-        <div class="line"><span>Hóspedes</span><span id="sGuests">—</span></div>
-        <div class="line"><span>Café da manhã</span><span id="sBk">—</span></div>
-        <div class="total"><span>TOTAL</span><span id="sTotal">0 🟩</span></div>
-        <p style="color:var(--muted);margin-top:20px">O pagamento é feito na recepção dentro do servidor. Use <b style="color:var(--green)">/warp hotel</b> para chegar.</p>
+        <h3 class="px" style="font-size:14px;margin-bottom:16px">Como funciona</h3>
+        <div class="line"><span>1. Escolha um quarto livre</span><span>🟩</span></div>
+        <div class="line"><span>2. Coloque nome e Discord</span><span>✏️</span></div>
+        <div class="line"><span>3. Envie o pedido</span><span>📨</span></div>
+        <div class="line"><span>4. O dono te chama no Discord</span><span>💬</span></div>
+        <p style="color:var(--muted);margin-top:20px">Entre no nosso Discord para ser avisado mais rápido.</p>
+        <a class="btn discord" style="margin-top:14px" href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Entrar no Discord</a>
       </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="title reveal"><h2>Hóspedes Dizem</h2></div>
-    <div class="reviews">
-      <div class="block rev reveal"><div class="who"><canvas class="head" data-c="#c68642,#3b2a1a,#2a7bd5"></canvas><div><b>Builder_Pro</b><div class="stars">★★★★★</div></div></div><p>"Melhor cama do servidor. Dormi e não apareceu nenhum creeper. 10/10."</p></div>
-      <div class="block rev reveal"><div class="who"><canvas class="head" data-c="#f1c27d,#e8d15a,#9b4dff"></canvas><div><b>LunaCraft</b><div class="stars">★★★★★</div></div></div><p>"A Suíte Ametista é linda demais, e o encantamento grátis salvou minha picareta."</p></div>
-      <div class="block rev reveal"><div class="who"><canvas class="head" data-c="#8d5524,#111111,#2fa84f"></canvas><div><b>xX_Enderman_Xx</b><div class="stars">★★★★☆</div></div></div><p>"Cobertura incrível. Só tiraria uma estrela porque tem água na piscina."</p></div>
     </div>
   </div>
 </section>
@@ -309,11 +282,10 @@
   <div class="wrap">
     <div class="title reveal"><h2>Perguntas</h2></div>
     <div class="faq">
-      <details><summary>Como chego no hotel?</summary><p>Entre no servidor e digite <b>/warp hotel</b>. Você aparece direto no lobby.</p></details>
-      <details><summary>Meus itens ficam seguros?</summary><p>Sim. Os baús do quarto são trancados e só você e a staff têm acesso.</p></details>
-      <details><summary>Posso decorar meu quarto?</summary><p>Pode! Só não pode quebrar paredes nem mexer na estrutura do hotel.</p></details>
-      <details><summary>Funciona no Bedrock?</summary><p>Sim, o servidor aceita Java e Bedrock (celular, console e PC).</p></details>
-      <details><summary>Como falo com a recepção?</summary><p>Pelo nosso Discord ou chamando um membro da staff no chat do jogo.</p></details>
+      <details><summary>Como entro no servidor?</summary><p>No Java, adicione o servidor <b>nox-mc-dd5f26.play.shulkerboxes.com</b> (versões 1.20 a 26.3). No Bedrock, use <b>nox-mc-dd5f26.bedrock.shulkerboxes.com</b> com a porta <b>19132</b>.</p></details>
+      <details><summary>Como consigo um quarto?</summary><p>Escolha um quarto livre na seção "Pedir quarto" e envie seu nome e Discord. O dono do hotel recebe o pedido e fala com você.</p></details>
+      <details><summary>Funciona no celular?</summary><p>Sim! Pelo Minecraft Bedrock (celular, console e Windows).</p></details>
+      <details><summary>Como falo com a recepção?</summary><p>Pelo nosso <a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a>.</p></details>
     </div>
   </div>
 </section>
@@ -322,7 +294,7 @@
   <div class="wrap">
     <div class="px">NOX MC HOTEL</div>
     <p>Feito com blocos e muito roxo 💜</p>
-    <p style="margin-top:8px"><a href="#" id="discord">Discord</a> · <a href="#inicio">Voltar ao topo</a></p>
+    <p style="margin-top:8px"><a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a> · <a href="#inicio">Voltar ao topo</a></p>
     <p style="margin-top:14px;font-size:18px">Não afiliado à Mojang ou Microsoft.</p>
   </div>
 </footer>
@@ -330,49 +302,65 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const PRICES = {carvalho:{n:'Quarto Carvalho',p:8},ametista:{n:'Suíte Ametista',p:20},end:{n:'Cobertura do End',p:50}};
+  const API = 'https://yaqscajbqxqhmqyzrypj.supabase.co/functions/v1/hotel-pedido';
+  // Usado se a lista não carregar do Supabase
+  let QUARTOS = [
+    {numero:1,status:'ocupado',ocupante:'Dono do hotel'},
+    {numero:2,status:'ocupado',ocupante:'itzmee__'},
+    {numero:3,status:'disponivel',ocupante:null},
+    {numero:4,status:'disponivel',ocupante:null},
+  ];
   const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const COLORS = ['#7a5230,#5a3a1f','#a35cff,#5e1fa8','#1a1a2e,#3b1a5e','#2a6b4a,#1a3f2c'];
 
   function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
 
-  function copyIP(){
-    const ip=$('ip').textContent;
-    (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(()=>toast('IP copiado! Te vejo no lobby'),()=>toast('IP: '+ip));
-  }
-
-  function pick(r){$('room').value=r;update()}
-
-  function update(){
-    const r=PRICES[$('room').value], n=Math.max(1,+$('nights').value||1), g=Math.max(1,+$('guests').value||1), bk=$('breakfast').checked;
-    const total=(r.p+(bk?2:0))*n;
-    $('sRoom').textContent=r.n; $('sNights').textContent=n; $('sGuests').textContent=g;
-    $('sBk').textContent=bk?'Sim':'Não'; $('sTotal').textContent=total+' 🟩';
-    return {r,n,g,bk,total};
-  }
-  ['room','nights','guests','breakfast'].forEach(id=>$(id).addEventListener('input',update));
-  update();
-
-  function book(e){
-    e.preventDefault();
-    const s=update(), nick=$('nick').value.trim();
-    toast('Reserva de '+nick+' enviada: '+s.r.n+' · '+s.total+' esmeraldas');
-    $('form').reset(); update();
-    return false;
-  }
-
-  // Floors accordion
-  document.querySelectorAll('[data-f]').forEach(f=>f.addEventListener('click',()=>{
-    const on=f.classList.contains('on');
-    document.querySelectorAll('[data-f]').forEach(x=>x.classList.remove('on'));
-    if(!on) f.classList.add('on');
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+    const ip=b.dataset.copy;
+    (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(()=>toast('IP copiado!'),()=>toast(ip));
   }));
 
-  // Pixel heads
-  document.querySelectorAll('canvas.head').forEach(c=>{
-    const [skin,hair,eye]=c.dataset.c.split(',');c.width=8;c.height=8;const x=c.getContext('2d');
-    x.fillStyle=skin;x.fillRect(0,0,8,8);x.fillStyle=hair;x.fillRect(0,0,8,2);x.fillRect(0,2,1,2);x.fillRect(7,2,1,2);
-    x.fillStyle='#fff';x.fillRect(1,4,2,1);x.fillRect(5,4,2,1);x.fillStyle=eye;x.fillRect(2,4,1,1);x.fillRect(5,4,1,1);
-    x.fillStyle='#6b3e26';x.fillRect(3,6,2,1);
+  function render(){
+    const livres = QUARTOS.filter(q=>q.status==='disponivel');
+    $('stTotal').textContent = QUARTOS.length;
+    $('stLivre').textContent = livres.length;
+    $('rooms').innerHTML = QUARTOS.map((q,i)=>{
+      const livre = q.status==='disponivel';
+      return `<div class="block room ${livre?'':'ocupado'}">
+        <div class="art" style="background:linear-gradient(${COLORS[i%COLORS.length]})"><span class="num">${q.numero}</span></div>
+        <span class="badge ${livre?'livre':'ocup'}">${livre?'DISPONÍVEL':'OCUPADO'}</span>
+        <h3>Quarto ${q.numero}</h3>
+        <div class="who">${livre?'Esperando um novo hóspede!':'Hóspede: '+esc(q.ocupante||'—')}</div>
+        ${livre?`<a class="btn" href="#pedido" data-pick="${q.numero}">Pedir este quarto</a>`:`<button class="btn" disabled>Ocupado</button>`}
+      </div>`}).join('');
+    $('room').innerHTML = livres.length
+      ? livres.map(q=>`<option value="${q.numero}">Quarto ${q.numero}</option>`).join('')
+      : '<option value="">Nenhum quarto livre</option>';
+    $('send').disabled = !livres.length;
+    document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{$('room').value=a.dataset.pick}));
+  }
+  render();
+  fetch(API).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d.quartos)&&d.quartos.length){QUARTOS=d.quartos;render()}}).catch(()=>{});
+
+  $('form').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const m=$('formmsg'), btn=$('send');
+    const nome=$('nome').value.trim(), discord=$('discord').value.trim(), quarto=+$('room').value, mensagem=$('msg').value.trim();
+    m.className='formmsg';
+    if(!nome){m.className='formmsg err';m.textContent='Coloque seu nome.';return}
+    if(discord.length<2){m.className='formmsg err';m.textContent='Coloque seu nick do Discord.';return}
+    if(!quarto){m.className='formmsg err';m.textContent='Escolha um quarto.';return}
+    btn.disabled=true; m.textContent='Enviando...';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,discord,quarto,mensagem})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(d.erro||'Não deu pra enviar. Tente de novo.');
+      m.className='formmsg ok'; m.textContent=`Pedido enviado! O dono do hotel vai te chamar no Discord (${discord}).`;
+      toast('Pedido do quarto '+quarto+' enviado!');
+      $('form').reset();
+    }catch(err){ m.className='formmsg err'; m.textContent=err.message||'Erro de conexão. Tente de novo.' }
+    finally{ btn.disabled=false }
   });
 
   // Particles
@@ -381,11 +369,8 @@
     s.style.animationDuration=(8+Math.random()*12)+'s';s.style.animationDelay=(-Math.random()*20)+'s';
     const z=4+Math.round(Math.random()*6);s.style.width=s.style.height=z+'px';P.appendChild(s)}
 
-  // Reveal on scroll
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-
-  // Close mobile menu on link click
   document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.links').classList.remove('open')));
 </script>
 </body>
