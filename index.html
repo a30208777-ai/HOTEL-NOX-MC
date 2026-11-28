@@ -171,6 +171,9 @@
   .badge.ocup{background:#ff5d6c;color:#000}
   .room.ocupado{opacity:.7}
   .room .who{color:var(--muted);margin-bottom:16px;flex:1}
+  .full{grid-column:1/-1;text-align:center;background:var(--card2);outline:3px solid var(--gold)}
+  .full h3{font-family:'Press Start 2P';font-size:clamp(14px,2.4vw,20px);line-height:1.5;margin-bottom:12px;color:var(--gold);text-shadow:3px 3px 0 #000}
+  .full p{color:var(--text);margin-bottom:18px;font-size:24px}
   .formmsg{margin-top:14px;min-height:28px}
   .formmsg.ok{color:var(--green)} .formmsg.err{color:#ff7a86}
   @media (max-width:900px){ .rooms{grid-template-columns:repeat(2,1fr)} }
@@ -251,7 +254,7 @@
 
 <section id="pedido">
   <div class="wrap">
-    <div class="title reveal"><h2>Pedir Quarto</h2><p>Mande seu pedido e o dono do hotel fala com você no Discord.</p></div>
+    <div class="title reveal"><h2>Pedir Quarto</h2><p id="pedidoSub">Mande seu pedido e o dono do hotel fala com você no Discord.</p></div>
     <div class="book">
       <form class="block reveal" id="form" novalidate>
         <label for="nome">Seu nome</label>
@@ -334,10 +337,19 @@
         <div class="who">${livre?'Esperando um novo hóspede!':'Hóspede: '+esc(q.ocupante||'—')}</div>
         ${livre?`<a class="btn" href="#pedido" data-pick="${q.numero}">Pedir este quarto</a>`:`<button class="btn" disabled>Ocupado</button>`}
       </div>`}).join('');
+    if (!livres.length) {
+      $('rooms').insertAdjacentHTML('afterbegin', `<div class="block full">
+        <h3>Ei, você! 👋</h3>
+        <p>Todos os quartos estão ocupados agora, mas você pode pedir um <b>novo quarto</b>!</p>
+        <a class="btn gold" href="#pedido">Pedir um novo quarto</a>
+      </div>`);
+    }
     $('room').innerHTML = livres.length
       ? livres.map(q=>`<option value="${q.numero}">Quarto ${q.numero}</option>`).join('')
-      : '<option value="">Nenhum quarto livre</option>';
-    $('send').disabled = !livres.length;
+      : '<option value="novo">✨ Pedir um NOVO quarto</option>';
+    $('pedidoSub').textContent = livres.length
+      ? 'Mande seu pedido e o dono do hotel fala com você no Discord.'
+      : 'Ei, você! Todos os quartos estão ocupados, mas você pode pedir um novo quarto.';
     document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{$('room').value=a.dataset.pick}));
   }
   render();
@@ -346,7 +358,8 @@
   $('form').addEventListener('submit', async e=>{
     e.preventDefault();
     const m=$('formmsg'), btn=$('send');
-    const nome=$('nome').value.trim(), discord=$('discord').value.trim(), quarto=+$('room').value, mensagem=$('msg').value.trim();
+    const nome=$('nome').value.trim(), discord=$('discord').value.trim(), mensagem=$('msg').value.trim();
+    const quarto = $('room').value==='novo' ? 'novo' : +$('room').value;
     m.className='formmsg';
     if(!nome){m.className='formmsg err';m.textContent='Coloque seu nome.';return}
     if(discord.length<2){m.className='formmsg err';m.textContent='Coloque seu nick do Discord.';return}
@@ -357,7 +370,7 @@
       const d=await r.json().catch(()=>({}));
       if(!r.ok) throw new Error(d.erro||'Não deu pra enviar. Tente de novo.');
       m.className='formmsg ok'; m.textContent=`Pedido enviado! O dono do hotel vai te chamar no Discord (${discord}).`;
-      toast('Pedido do quarto '+quarto+' enviado!');
+      toast(quarto==='novo'?'Pedido de novo quarto enviado!':'Pedido do quarto '+quarto+' enviado!');
       $('form').reset();
     }catch(err){ m.className='formmsg err'; m.textContent=err.message||'Erro de conexão. Tente de novo.' }
     finally{ btn.disabled=false }
