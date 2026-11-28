@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos — Nox MC Hotel</title>
+<meta name="description" content="Avisos, eventos e novidades do Nox MC Hotel.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.jpg" alt=""><span>NOX HOTEL</span></a>
+    <button class="menu-btn" aria-label="Menu" onclick="document.querySelector('.links').classList.toggle('open')">☰</button>
+    <ul class="links">
+      <li><a href="index.html#quartos">Quartos</a></li>
+      <li><a href="index.html#pedido">Pedir quarto</a></li>
+      <li><a href="avisos.html" class="on">Avisos</a></li>
+      <li><a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <h1>📢 Avisos</h1>
+    <p>Novidades, eventos e recados do Nox MC Hotel.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="filters" id="filters">
+      <button class="on" data-t="todos">Todos</button>
+      <button data-t="importante">Importante</button>
+      <button data-t="evento">Eventos</button>
+      <button data-t="info">Info</button>
+    </div>
+    <div class="avisos" id="avisos"><p class="empty">Carregando avisos...</p></div>
+    <div style="text-align:center;margin-top:40px">
+      <a class="btn discord" href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Avisos em tempo real no Discord</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="px">NOX MC HOTEL</div>
+    <p>Feito com blocos e muito roxo 💜</p>
+    <p style="margin-top:8px"><a href="index.html">Início</a> · <a href="https://discord.gg/SqWV3nEPXk" target="_blank" rel="noopener">Discord</a></p>
+    <p style="margin-top:14px;font-size:18px">Não afiliado à Mojang ou Microsoft.</p>
+  </div>
+</footer>
+
+<script>
+  const API = 'https://yaqscajbqxqhmqyzrypj.supabase.co/functions/v1/hotel-pedido?avisos';
+  const NOMES = {info:'INFO', evento:'EVENTO', importante:'IMPORTANTE'};
+  const $ = id => document.getElementById(id);
+  let AVISOS = [], filtro = 'todos';
+
+  function quando(iso){
+    const d = new Date(iso), seg = (Date.now()-d)/1000;
+    if (seg < 3600) return 'há ' + Math.max(1,Math.round(seg/60)) + ' min';
+    if (seg < 86400) return 'há ' + Math.round(seg/3600) + ' h';
+    if (seg < 86400*7) { const n=Math.round(seg/86400); return 'há ' + n + (n>1?' dias':' dia'); }
+    return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'short', year:'numeric'});
+  }
+
+  function card(a){
+    const tipo = NOMES[a.tipo] ? a.tipo : 'info';
+    const el = document.createElement('article');
+    el.className = `block aviso ${tipo}${a.fixado?' fix':''}`;
+    const meta = document.createElement('div'); meta.className='meta';
+    if (a.fixado) meta.innerHTML += '<span class="chip fix">📌 FIXADO</span>';
+    meta.innerHTML += `<span class="chip ${tipo}">${NOMES[tipo]}</span>`;
+    const t = document.createElement('time'); t.dateTime=a.criado_em; t.textContent=quando(a.criado_em); meta.appendChild(t);
+    const h = document.createElement('h2'); h.textContent = a.titulo;
+    const p = document.createElement('p'); p.textContent = a.texto;
+    el.append(meta, h, p);
+    return el;
+  }
+
+  function render(){
+    const box = $('avisos'); box.innerHTML = '';
+    const lista = AVISOS.filter(a => filtro==='todos' || a.tipo===filtro);
+    if (!lista.length) { box.innerHTML = '<p class="empty block">Nenhum aviso por aqui ainda.</p>'; return; }
+    lista.forEach(a => box.appendChild(card(a)));
+  }
+
+  $('filters').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filtro = b.dataset.t;
+    document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x===b));
+    render();
+  });
+
+  fetch(API).then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { AVISOS = d.avisos || []; render(); })
+    .catch(() => { $('avisos').innerHTML = '<p class="empty block">Não deu pra carregar os avisos agora. Tente de novo mais tarde ou veja no Discord.</p>'; });
+
+  document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.links').classList.remove('open')));
+</script>
+</body>
+</html>

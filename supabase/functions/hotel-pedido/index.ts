@@ -1,5 +1,6 @@
 // Nox MC Hotel — pedidos de quarto.
 // GET  -> lista os quartos (número, status, ocupante)
+// GET ?avisos -> lista os avisos publicados (fixados primeiro)
 // POST -> { nome, discord, quarto, mensagem? } grava o pedido e envia e-mail (Resend)
 //         quarto = número do quarto, ou "novo" para pedir um quarto novo (só quando todos estão ocupados)
 // Secret necessário no Supabase: RESEND_API_KEY
@@ -21,6 +22,13 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  if (req.method === "GET" && new URL(req.url).searchParams.has("avisos")) {
+    const { data, error } = await db.from("hotel_avisos").select("id,criado_em,titulo,texto,tipo,fixado")
+      .eq("publicado", true).order("fixado", { ascending: false }).order("criado_em", { ascending: false }).limit(50);
+    if (error) return json({ erro: "Falha ao carregar avisos" }, 500);
+    return json({ avisos: data });
+  }
 
   if (req.method === "GET") {
     const { data, error } = await db.from("hotel_quartos").select("numero,status,ocupante").order("numero");
