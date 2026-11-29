@@ -20,7 +20,7 @@ TRANSPARENT = [
     "sandstone_normal", "sandstone_top", "sandstone_bottom",
     "red_sandstone_normal", "red_sandstone_top", "red_sandstone_bottom",
     "netherrack", "basalt_side", "basalt_top", "blackstone", "blackstone_top",
-    "soul_sand", "soul_soil", "magma", "end_stone", "bedrock",
+    "soul_sand", "soul_soil", "end_stone", "bedrock",
     "deepslate/deepslate", "deepslate/deepslate_top", "deepslate/cobbled_deepslate",
 ]
 TGA_TOO = ["grass_side", "grass_top"]  # o Bedrock usa .tga para estes
@@ -86,12 +86,18 @@ def main():
         "header": {
             "name": "§bX-Ray §fBedrock",
             "description": "Pedra, terra e afins invisíveis; minérios destacados.",
-            "uuid": HEADER_UUID, "version": [1, 0, 0], "min_engine_version": [1, 20, 0],
+            "uuid": HEADER_UUID, "version": [1, 0, 1], "min_engine_version": [1, 20, 0],
         },
-        "modules": [{"type": "resources", "uuid": MODULE_UUID, "version": [1, 0, 0]}],
+        "modules": [{"type": "resources", "uuid": MODULE_UUID, "version": [1, 0, 1]}],
     }
     with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+    # Sem mipmaps: evita a borda preta nos blocos invisíveis
+    terrain = {"resource_pack_name": "vanilla", "texture_name": "atlas.terrain",
+               "padding": 8, "num_mip_levels": 0, "texture_data": {}}
+    with open(os.path.join(OUT, "textures", "terrain_texture.json"), "w") as f:
+        json.dump(terrain, f, indent=2)
 
     target = os.path.join(HERE, "XRay-Bedrock.mcpack")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
